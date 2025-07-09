@@ -1,6 +1,6 @@
 # PHP API Backend Server
 
-A fully API-based PHP server that provides multiple endpoints with JSON responses. The server includes CORS support and follows RESTful API conventions.
+A simple PHP API server with 3 endpoints (GET, POST, PUT) that provides JSON responses. The server includes CORS support and follows RESTful API conventions.
 
 ## Prerequisites
 
@@ -32,105 +32,103 @@ A fully API-based PHP server that provides multiple endpoints with JSON response
 
 ### Base URL: `http://localhost:8000`
 
-| Method | Endpoint          | Description                                  | Response |
-| ------ | ----------------- | -------------------------------------------- | -------- |
-| `GET`  | `/`               | Welcome message with available endpoints     | JSON     |
-| `GET`  | `/test`           | Test endpoint with sample data               | JSON     |
-| `GET`  | `/example`        | Example API response with various data types | JSON     |
-| `GET`  | `/api/status`     | Server status and system information         | JSON     |
-| `GET`  | `/api/health`     | Health check endpoint                        | JSON     |
-| `GET`  | `/api/users`      | Get all users                                | JSON     |
-| `GET`  | `/api/users/{id}` | Get specific user by ID                      | JSON     |
-| `POST` | `/api/users`      | Create a new user                            | JSON     |
+| Method | Endpoint | Description                                 | Response |
+| ------ | -------- | ------------------------------------------- | -------- |
+| `GET`  | `/`      | Get welcome message and available endpoints | JSON     |
+| `POST` | `/`      | Create new data                             | JSON     |
+| `PUT`  | `/`      | Update existing data                        | JSON     |
 
 ## Testing the API
 
 ### Using Browser
 
-Visit any endpoint in your browser to see the JSON response:
+Visit the endpoint in your browser to see the JSON response:
 
-- `http://localhost:8000/`
-- `http://localhost:8000/test`
-- `http://localhost:8000/example`
+- `http://localhost:8000/` (GET request)
 
 ### Using cURL
 
-#### Get all endpoints info:
+#### GET - Get welcome message:
 
 ```bash
 curl http://localhost:8000/
 ```
 
-#### Test endpoint:
+#### POST - Create new data:
 
 ```bash
-curl http://localhost:8000/test
-```
-
-#### Get users:
-
-```bash
-curl http://localhost:8000/api/users
-```
-
-#### Get specific user:
-
-```bash
-curl http://localhost:8000/api/users/1
-```
-
-#### Create new user:
-
-```bash
-curl -X POST http://localhost:8000/api/users \
+curl -X POST http://localhost:8000/ \
   -H "Content-Type: application/json" \
-  -d '{"name": "New User", "email": "newuser@example.com", "role": "user"}'
+  -d '{"name": "New Item", "description": "This is a test item"}'
 ```
 
-#### Check server status:
+#### PUT - Update existing data:
 
 ```bash
-curl http://localhost:8000/api/status
+curl -X PUT http://localhost:8000/ \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Updated message"}'
 ```
 
 ### Using PowerShell (Windows)
 
-#### Get all endpoints info:
+#### GET - Get welcome message:
 
 ```powershell
 Invoke-WebRequest -Uri "http://localhost:8000/" | Select-Object -ExpandProperty Content
 ```
 
-#### Create new user:
+#### POST - Create new data:
 
 ```powershell
 $body = @{
-    name = "New User"
-    email = "newuser@example.com"
-    role = "user"
+    name = "New Item"
+    description = "This is a test item"
 } | ConvertTo-Json
 
-Invoke-WebRequest -Uri "http://localhost:8000/api/users" -Method POST -Body $body -ContentType "application/json"
+Invoke-WebRequest -Uri "http://localhost:8000/" -Method POST -Body $body -ContentType "application/json"
+```
+
+#### PUT - Update existing data:
+
+```powershell
+$body = @{
+    message = "Updated message"
+} | ConvertTo-Json
+
+Invoke-WebRequest -Uri "http://localhost:8000/" -Method PUT -Body $body -ContentType "application/json"
 ```
 
 ### Using JavaScript/Fetch
 
 ```javascript
-// Get all users
-fetch("http://localhost:8000/api/users")
+// GET - Get welcome message
+fetch("http://localhost:8000/")
   .then((response) => response.json())
   .then((data) => console.log(data));
 
-// Create new user
-fetch("http://localhost:8000/api/users", {
+// POST - Create new data
+fetch("http://localhost:8000/", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
   },
   body: JSON.stringify({
-    name: "New User",
-    email: "newuser@example.com",
-    role: "user",
+    name: "New Item",
+    description: "This is a test item",
+  }),
+})
+  .then((response) => response.json())
+  .then((data) => console.log(data));
+
+// PUT - Update existing data
+fetch("http://localhost:8000/", {
+  method: "PUT",
+  headers: {
+    "Content-Type": "application/json",
+  },
+  body: JSON.stringify({
+    message: "Updated message",
   }),
 })
   .then((response) => response.json())
@@ -166,8 +164,7 @@ All endpoints return JSON responses with the following structure:
 - **RESTful Design**: Follows REST API conventions
 - **JSON Responses**: All responses are in JSON format
 - **Error Handling**: Proper HTTP status codes and error messages
-- **Mock Data**: Includes sample data for testing
-- **Multiple HTTP Methods**: Supports GET and POST requests
+- **Simple Structure**: Only 3 endpoints for easy understanding
 
 ## Project Structure
 
@@ -175,6 +172,7 @@ All endpoints return JSON responses with the following structure:
 Server/
 ├── index.php          # Main API server file
 ├── README.md          # This file
+├── PHP_LEARNING_GUIDE.md # PHP learning guide
 └── .gitignore         # Git ignore file
 ```
 
@@ -182,7 +180,7 @@ Server/
 
 To modify the API:
 
-1. Edit `index.php` to add new endpoints
+1. Edit `index.php` to add new endpoints or modify existing ones
 2. The server will automatically reload changes when using PHP's built-in server
 3. For production servers, you may need to restart the web server
 
@@ -192,10 +190,12 @@ To add a new endpoint, add a new case in the switch statement:
 
 ```php
 case '/api/new-endpoint':
-    sendResponse([
-        'message' => 'New endpoint response',
-        'data' => 'Your data here'
-    ]);
+    if ($request_method === 'GET') {
+        sendResponse([
+            'message' => 'New endpoint response',
+            'data' => 'Your data here'
+        ]);
+    }
     break;
 ```
 
