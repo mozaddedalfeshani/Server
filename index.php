@@ -1,10 +1,9 @@
 <?php
-// API-based PHP Server
-// This server provides multiple API endpoints with JSON responses
+// Pure API Server with 3 endpoints: GET, POST, PUT
 
 // Enable CORS for API access
 header('Access-Control-Allow-Origin: *');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
+header('Access-Control-Allow-Methods: GET, POST, PUT, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization');
 header('Content-Type: application/json');
 
@@ -33,109 +32,29 @@ function sendError($message, $status_code = 400) {
     sendResponse(['error' => $message], $status_code);
 }
 
+// Simple data storage (in real app, this would be a database)
+$data = [
+    'message' => 'hello i am muradian backend',
+    'users' => [
+        ['id' => 1, 'name' => 'John', 'email' => 'john@example.com'],
+        ['id' => 2, 'name' => 'Jane', 'email' => 'jane@example.com']
+    ],
+    'counter' => 0
+];
+
 // Handle different routes
 switch ($path) {
     case '/':
-        sendResponse([
-            'message' => 'hello i am muradian backend',
-            'status' => 'success',
-            'timestamp' => date('Y-m-d H:i:s'),
-            'endpoints' => [
-                'GET /' => 'Welcome message',
-                'GET /test' => 'Test endpoint',
-                'GET /example' => 'Example endpoint',
-                'GET /api/users' => 'Get users list',
-                'GET /api/users/{id}' => 'Get specific user',
-                'POST /api/users' => 'Create new user',
-                'GET /api/status' => 'Server status',
-                'GET /api/health' => 'Health check'
-            ]
-        ]);
-        break;
-
-    case '/test':
-        sendResponse([
-            'message' => 'Test endpoint working!',
-            'status' => 'success',
-            'data' => [
-                'id' => 1,
-                'name' => 'Test Item',
-                'description' => 'This is a test response'
-            ],
-            'timestamp' => date('Y-m-d H:i:s')
-        ]);
-        break;
-
-    case '/example':
-        sendResponse([
-            'message' => 'Example API response',
-            'status' => 'success',
-            'examples' => [
-                'string' => 'Hello World',
-                'number' => 42,
-                'boolean' => true,
-                'array' => [1, 2, 3, 4, 5],
-                'object' => [
-                    'key1' => 'value1',
-                    'key2' => 'value2'
-                ]
-            ],
-            'timestamp' => date('Y-m-d H:i:s')
-        ]);
-        break;
-
-    case '/api/status':
-        sendResponse([
-            'status' => 'online',
-            'server' => 'PHP API Server',
-            'version' => '1.0.0',
-            'uptime' => 'Running',
-            'timestamp' => date('Y-m-d H:i:s'),
-            'memory_usage' => memory_get_usage(true),
-            'php_version' => PHP_VERSION
-        ]);
-        break;
-
-    case '/api/health':
-        sendResponse([
-            'health' => 'OK',
-            'status' => 'healthy',
-            'checks' => [
-                'database' => 'N/A',
-                'cache' => 'N/A',
-                'external_services' => 'N/A'
-            ],
-            'timestamp' => date('Y-m-d H:i:s')
-        ]);
-        break;
-
-    case '/api/users':
         if ($request_method === 'GET') {
-            // Mock users data
-            $users = [
-                [
-                    'id' => 1,
-                    'name' => 'John Doe',
-                    'email' => 'john@example.com',
-                    'role' => 'user'
-                ],
-                [
-                    'id' => 2,
-                    'name' => 'Jane Smith',
-                    'email' => 'jane@example.com',
-                    'role' => 'admin'
-                ],
-                [
-                    'id' => 3,
-                    'name' => 'Bob Johnson',
-                    'email' => 'bob@example.com',
-                    'role' => 'user'
-                ]
-            ];
             sendResponse([
-                'users' => $users,
-                'total' => count($users),
-                'status' => 'success'
+                'message' => $data['message'],
+                'status' => 'success',
+                'timestamp' => date('Y-m-d H:i:s'),
+                'endpoints' => [
+                    'GET /' => 'Get welcome message',
+                    'POST /' => 'Create new data',
+                    'PUT /' => 'Update existing data'
+                ]
             ]);
         } elseif ($request_method === 'POST') {
             // Get POST data
@@ -145,48 +64,44 @@ switch ($path) {
                 sendError('Invalid JSON data');
             }
             
-            // Mock user creation
-            $newUser = [
-                'id' => rand(100, 999),
-                'name' => $input['name'] ?? 'Unknown',
-                'email' => $input['email'] ?? 'unknown@example.com',
-                'role' => $input['role'] ?? 'user',
+            // Create new data
+            $newData = [
+                'id' => time(),
+                'data' => $input,
                 'created_at' => date('Y-m-d H:i:s')
             ];
             
             sendResponse([
-                'message' => 'User created successfully',
-                'user' => $newUser,
+                'message' => 'Data created successfully',
+                'data' => $newData,
                 'status' => 'success'
             ], 201);
+            
+        } elseif ($request_method === 'PUT') {
+            // Get PUT data
+            $input = json_decode(file_get_contents('php://input'), true);
+            
+            if (!$input) {
+                sendError('Invalid JSON data');
+            }
+            
+            // Update existing data
+            $data['message'] = $input['message'] ?? $data['message'];
+            $data['counter'] = ($data['counter'] ?? 0) + 1;
+            
+            sendResponse([
+                'message' => 'Data updated successfully',
+                'data' => $data,
+                'status' => 'success'
+            ]);
+            
         } else {
             sendError('Method not allowed', 405);
         }
         break;
 
     default:
-        // Check if it's a user ID endpoint
-        if (preg_match('/^\/api\/users\/(\d+)$/', $path, $matches)) {
-            $user_id = $matches[1];
-            
-            // Mock user data
-            $users = [
-                1 => ['id' => 1, 'name' => 'John Doe', 'email' => 'john@example.com', 'role' => 'user'],
-                2 => ['id' => 2, 'name' => 'Jane Smith', 'email' => 'jane@example.com', 'role' => 'admin'],
-                3 => ['id' => 3, 'name' => 'Bob Johnson', 'email' => 'bob@example.com', 'role' => 'user']
-            ];
-            
-            if (isset($users[$user_id])) {
-                sendResponse([
-                    'user' => $users[$user_id],
-                    'status' => 'success'
-                ]);
-            } else {
-                sendError('User not found', 404);
-            }
-        } else {
-            sendError('Endpoint not found', 404);
-        }
+        sendError('Endpoint not found', 404);
         break;
 }
 ?> 
