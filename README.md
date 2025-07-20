@@ -1,238 +1,242 @@
-# PHP API Backend Server
+# PostgreSQL API Testing Suite
 
-A simple PHP API server with 3 endpoints (GET, POST, PUT) that provides JSON responses. The server includes CORS support and follows RESTful API conventions.
+This repository contains a PHP API that connects to a Neon PostgreSQL database for user registration and login functionality.
 
-## Prerequisites
+## 📁 Files Included
 
-- PHP 7.4 or higher
-- Web server (Apache, Nginx) or PHP's built-in server
+- `neon_postgres.php` - Main API file with PostgreSQL connection
+- `test_api_final.ps1` - PowerShell testing script
+- `run_test.bat` - Batch file for easy execution
+- `README.md` - This documentation file
 
-## Quick Start
+## 🚀 Quick Start
 
-### Option 1: Using PHP's Built-in Server (Recommended for Development)
+### Option 1: Double-click Method (Easiest)
 
-1. Open your terminal/command prompt
-2. Navigate to the project directory:
-   ```bash
-   cd /path/to/your/project
+1. Double-click `run_test.bat`
+2. Follow the prompts in the terminal
+
+### Option 2: PowerShell Method
+
+1. Open PowerShell as Administrator
+2. Navigate to this directory
+3. Run: `.\test_api_final.ps1`
+
+### Option 3: Manual Testing
+
+1. Start PHP server: `php -S localhost:8000`
+2. Test endpoints manually using curl or Postman
+
+## 📋 Prerequisites
+
+### Required Software
+
+- **PHP 8.0+** with PostgreSQL extensions
+- **PowerShell 5.0+** (for automated testing)
+
+### PHP Extensions Required
+
+- `pgsql` - PostgreSQL extension
+- `pdo_pgsql` - PDO PostgreSQL driver
+
+### How to Enable PostgreSQL Extensions
+
+#### Windows (PHP from tools/php84)
+
+1. Open `C:\tools\php84\php.ini` in a text editor
+2. Find these lines and remove the semicolon (;) at the beginning:
+   ```ini
+   extension=pgsql
+   extension=pdo_pgsql
    ```
-3. Start the PHP development server:
-   ```bash
-   php -S localhost:8000
-   ```
-4. Test the API endpoints using your browser or API client
+3. Save the file and restart any running PHP processes
 
-### Option 2: Using Apache/Nginx
+#### Other PHP Installations
 
-1. Copy the project files to your web server's document root
-2. Ensure your web server is configured to handle PHP files
-3. Access the API endpoints via your server's URL
+1. Locate your `php.ini` file: `php --ini`
+2. Edit the file and enable the extensions as shown above
+3. Restart PHP
 
-## API Endpoints
+## 🧪 What the Test Script Does
 
-### Base URL: `http://localhost:8000`
+The automated test script performs the following checks:
 
-| Method | Endpoint | Description                                 | Response |
-| ------ | -------- | ------------------------------------------- | -------- |
-| `GET`  | `/`      | Get welcome message and available endpoints | JSON     |
-| `POST` | `/`      | Create new data                             | JSON     |
-| `PUT`  | `/`      | Update existing data                        | JSON     |
+1. **Prerequisites Check**
 
-## Testing the API
+   - Verifies PHP installation
+   - Checks PostgreSQL extensions
+   - Tests server startup
 
-### Using Browser
+2. **API Endpoint Testing**
 
-Visit the endpoint in your browser to see the JSON response:
+   - Database connection test
+   - User registration
+   - User login (success case)
+   - User login (wrong password)
+   - Duplicate email prevention
+   - Final user count verification
 
-- `http://localhost:8000/` (GET request)
+3. **Optional Features**
+   - Creates additional test users
+   - Keeps server running for manual testing
 
-### Using cURL
+## 🌐 API Endpoints
 
-#### GET - Get welcome message:
+### Base URL
 
-```bash
-curl http://localhost:8000/
+```
+http://localhost:8000/neon_postgres.php
 ```
 
-#### POST - Create new data:
+### Available Actions
 
-```bash
-curl -X POST http://localhost:8000/ \
-  -H "Content-Type: application/json" \
-  -d '{"name": "New Item", "description": "This is a test item"}'
+#### 1. Test Database Connection
+
+```http
+GET /neon_postgres.php?action=test
 ```
 
-#### PUT - Update existing data:
-
-```bash
-curl -X PUT http://localhost:8000/ \
-  -H "Content-Type: application/json" \
-  -d '{"message": "Updated message"}'
-```
-
-### Using PowerShell (Windows)
-
-#### GET - Get welcome message:
-
-```powershell
-Invoke-WebRequest -Uri "http://localhost:8000/" | Select-Object -ExpandProperty Content
-```
-
-#### POST - Create new data:
-
-```powershell
-$body = @{
-    name = "New Item"
-    description = "This is a test item"
-} | ConvertTo-Json
-
-Invoke-WebRequest -Uri "http://localhost:8000/" -Method POST -Body $body -ContentType "application/json"
-```
-
-#### PUT - Update existing data:
-
-```powershell
-$body = @{
-    message = "Updated message"
-} | ConvertTo-Json
-
-Invoke-WebRequest -Uri "http://localhost:8000/" -Method PUT -Body $body -ContentType "application/json"
-```
-
-### Using JavaScript/Fetch
-
-```javascript
-// GET - Get welcome message
-fetch("http://localhost:8000/")
-  .then((response) => response.json())
-  .then((data) => console.log(data));
-
-// POST - Create new data
-fetch("http://localhost:8000/", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    name: "New Item",
-    description: "This is a test item",
-  }),
-})
-  .then((response) => response.json())
-  .then((data) => console.log(data));
-
-// PUT - Update existing data
-fetch("http://localhost:8000/", {
-  method: "PUT",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({
-    message: "Updated message",
-  }),
-})
-  .then((response) => response.json())
-  .then((data) => console.log(data));
-```
-
-## API Response Format
-
-All endpoints return JSON responses with the following structure:
-
-### Success Response:
+**Response:**
 
 ```json
 {
-  "message": "Success message",
   "status": "success",
-  "data": {...},
-  "timestamp": "2024-01-01 12:00:00"
+  "message": "Database connected successfully",
+  "user_count": 2
 }
 ```
 
-### Error Response:
+#### 2. User Registration
+
+```http
+POST /neon_postgres.php
+Content-Type: application/x-www-form-urlencoded
+
+action=insert&name=John Doe&email=john@example.com&pass=password123
+```
+
+**Response:**
 
 ```json
 {
-  "error": "Error message"
+  "status": "success",
+  "message": "User registered successfully."
 }
 ```
 
-## Features
+#### 3. User Login
 
-- **CORS Support**: Cross-origin requests are enabled
-- **RESTful Design**: Follows REST API conventions
-- **JSON Responses**: All responses are in JSON format
-- **Error Handling**: Proper HTTP status codes and error messages
-- **Simple Structure**: Only 3 endpoints for easy understanding
+```http
+POST /neon_postgres.php
+Content-Type: application/x-www-form-urlencoded
 
-## Project Structure
-
-```
-Server/
-├── index.php          # Main API server file
-├── README.md          # This file
-├── PHP_LEARNING_GUIDE.md # PHP learning guide
-└── .gitignore         # Git ignore file
+action=login&email=john@example.com&pass=password123
 ```
 
-## Development
+**Response:**
 
-To modify the API:
-
-1. Edit `index.php` to add new endpoints or modify existing ones
-2. The server will automatically reload changes when using PHP's built-in server
-3. For production servers, you may need to restart the web server
-
-## Adding New Endpoints
-
-To add a new endpoint, add a new case in the switch statement:
-
-```php
-case '/api/new-endpoint':
-    if ($request_method === 'GET') {
-        sendResponse([
-            'message' => 'New endpoint response',
-            'data' => 'Your data here'
-        ]);
-    }
-    break;
+```json
+{
+  "status": "success",
+  "message": "Login successful."
+}
 ```
 
-## Troubleshooting
+## 🔧 Manual Testing Commands
 
-### Port Already in Use
+### Using PowerShell
 
-If port 8000 is already in use, try a different port:
+```powershell
+# Test database connection
+Invoke-WebRequest -Uri "http://localhost:8000/neon_postgres.php?action=test" -Method GET
+
+# Register a user
+$form = @{action='insert'; name='Test User'; email='test@example.com'; pass='password123'}
+Invoke-WebRequest -Uri "http://localhost:8000/neon_postgres.php" -Method POST -Form $form
+
+# Login
+$form = @{action='login'; email='test@example.com'; pass='password123'}
+Invoke-WebRequest -Uri "http://localhost:8000/neon_postgres.php" -Method POST -Form $form
+```
+
+### Using curl
 
 ```bash
-php -S localhost:8080
+# Test database connection
+curl -X GET "http://localhost:8000/neon_postgres.php?action=test"
+
+# Register a user
+curl -X POST "http://localhost:8000/neon_postgres.php" \
+  -d "action=insert&name=Test User&email=test@example.com&pass=password123"
+
+# Login
+curl -X POST "http://localhost:8000/neon_postgres.php" \
+  -d "action=login&email=test@example.com&pass=password123"
 ```
 
-### PHP Not Found
+## 🛠️ Troubleshooting
 
-Make sure PHP is installed and added to your system's PATH:
+### Common Issues
 
-- Windows: Download from https://windows.php.net/
-- macOS: Use Homebrew: `brew install php`
-- Linux: Use your package manager (e.g., `sudo apt install php`)
+#### 1. "could not find driver" Error
 
-### CORS Issues
+**Solution:** Enable PostgreSQL extensions in php.ini
 
-The server includes CORS headers, but if you're still having issues, check your browser's developer console for specific error messages.
+#### 2. "Port 8000 is already in use"
 
-## Next Steps
+**Solution:** The script will automatically stop existing PHP processes
 
-This is a basic API server setup. You can extend it by:
+#### 3. "Database connection failed"
 
-- Adding database integration (MySQL, PostgreSQL)
-- Implementing authentication and authorization
-- Adding more CRUD operations
-- Implementing input validation
-- Adding rate limiting
-- Creating API documentation with OpenAPI/Swagger
-- Adding logging and monitoring
+**Solution:** Check your internet connection and Neon database status
 
-## License
+#### 4. PowerShell Execution Policy Error
 
-This project is open source and available under the MIT License.
+**Solution:** Run PowerShell as Administrator and execute:
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+### Error Codes
+
+- `200` - Success
+- `201` - User created successfully
+- `400` - Bad request (missing parameters)
+- `401` - Unauthorized (wrong password)
+- `404` - User not found
+- `409` - Conflict (email already exists)
+- `500` - Server error
+
+## 🔒 Security Features
+
+- **Password Hashing**: Uses PHP's `password_hash()` with bcrypt
+- **SQL Injection Prevention**: Uses PDO prepared statements
+- **SSL Connection**: Enforces SSL to Neon PostgreSQL
+- **Channel Binding**: Enhanced security for PostgreSQL connections
+
+## 📊 Database Schema
+
+The API automatically creates the following table:
+
+```sql
+CREATE TABLE info (
+    id SERIAL PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    pass VARCHAR(255) NOT NULL
+);
+```
+
+## 🤝 Support
+
+If you encounter any issues:
+
+1. Check the troubleshooting section above
+2. Verify all prerequisites are met
+3. Ensure the Neon PostgreSQL database is accessible
+4. Check PHP error logs for detailed error messages
+
+## 📝 License
+
+This project is provided as-is for testing and educational purposes.
