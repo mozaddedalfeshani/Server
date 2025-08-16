@@ -1,3 +1,4 @@
+
 # 🔐 PHP Authentication API - Complete Guide
 
 A simple and secure PHP-based authentication server with **signup** and **signin** endpoints.
