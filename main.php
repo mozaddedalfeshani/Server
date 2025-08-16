@@ -6,12 +6,23 @@
  * It can be used to run the server with custom configuration and routing.
  */
 
+// Load environment variables using shared loader
+require_once __DIR__ . '/api/env_loader.php';
+
+// Load environment variables
+$envPath = __DIR__ . '/.env';
+if (!loadEnv($envPath)) {
+    // If .env not found, use defaults
+    $_ENV['PHP_TIMEZONE'] = 'UTC';
+    $_ENV['PHP_DISPLAY_ERRORS'] = '1';
+}
+
 // Set error reporting
 error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', $_ENV['PHP_DISPLAY_ERRORS'] ?? 1);
 
 // Set timezone
-date_default_timezone_set('UTC');
+date_default_timezone_set($_ENV['PHP_TIMEZONE'] ?? 'UTC');
 
 // Set headers for API responses
 header('Content-Type: application/json');
@@ -78,6 +89,19 @@ switch ($endpoint) {
         }
         break;
         
+    case 'api/users.php':
+        // Get all users list
+        if ($_SERVER['REQUEST_METHOD'] === 'GET') {
+            require_once 'api/users.php';
+        } else {
+            http_response_code(405);
+            echo json_encode([
+                "status" => "error",
+                "message" => "Only GET method is allowed for users list"
+            ]);
+        }
+        break;
+        
     case 'api/db.php':
         // Database connection test endpoint
         if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -121,6 +145,7 @@ switch ($endpoint) {
             "endpoints" => [
                 "POST /api/signup.php" => "User registration",
                 "POST /api/signin.php" => "User authentication",
+                "GET /api/users.php" => "Get all users list",
                 "GET /api/db.php" => "Database connection test"
             ],
             "timestamp" => date('Y-m-d H:i:s'),
@@ -141,6 +166,7 @@ switch ($endpoint) {
                 "/" => "API information",
                 "/api/signup.php" => "User registration",
                 "/api/signin.php" => "User authentication",
+                "/api/users.php" => "Get all users list",
                 "/api/db.php" => "Database connection test"
             ]
         ]);

@@ -10,8 +10,31 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
     exit(0);
 }
 
-// Neon PostgreSQL connection string
-$connectionString = 'postgresql://neondb_owner:npg_bFgKpxDUT25C@ep-sweet-fire-a1x5wt4h-pooler.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require';
+// Load environment variables using shared loader
+require_once __DIR__ . '/env_loader.php';
+
+// Load environment variables
+$envPath = __DIR__ . '/../.env';
+if (!loadEnv($envPath)) {
+    http_response_code(500);
+    echo json_encode([
+        "status" => "error",
+        "message" => "Environment file (.env) not found"
+    ]);
+    exit;
+}
+
+// Get database connection string from environment
+$connectionString = $_ENV['DATABASE_URL'] ?? null;
+
+if (!$connectionString) {
+    http_response_code(500);
+    echo json_encode([
+        "status" => "error",
+        "message" => "Database connection string not found in environment variables (DATABASE_URL)"
+    ]);
+    exit;
+}
 
 function getDbConnection() {
     global $connectionString;
@@ -42,7 +65,8 @@ function getDbConnection() {
             id SERIAL PRIMARY KEY,
             name VARCHAR(255) NOT NULL,
             email VARCHAR(255) UNIQUE NOT NULL,
-            pass VARCHAR(255) NOT NULL
+            pass VARCHAR(255) NOT NULL,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )");
         
         return $pdo;
