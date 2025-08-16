@@ -1,38 +1,94 @@
-# PostgreSQL API Testing Suite
+# API Server
 
 This repository contains a PHP API that connects to a Neon PostgreSQL database for user registration and login functionality.
 
 ## 📁 Files Included
 
-- `neon_postgres.php` - Main API file with PostgreSQL connection
-- `test_api_final.ps1` - PowerShell testing script
-- `run_test.bat` - Batch file for easy execution
+- `/api/db.php` - Database connection file
+- `/api/signup.php` - Signup API endpoint
+- `/api/signin.php` - Signin API endpoint
+- `/api/test.php` - Test API endpoint
+- `start_server.bat` - Batch file to start the server
 - `README.md` - This documentation file
 
 ## 🚀 Quick Start
 
-### Option 1: Double-click Method (Easiest)
+1. Start the PHP server by running `start_server.bat` or execute:
+   ```bash
+   php -S localhost:8000
+   ```
+2. The server will be available at `http://localhost:8000`
 
-1. Double-click `run_test.bat`
-2. Follow the prompts in the terminal
+## 📋 API Endpoints
 
-### Option 2: PowerShell Method
+### 1. Signup
+- **URL**: `/api/signup.php`
+- **Method**: `POST`
+- **Parameters**:
+  - `name`: User's name
+  - `email`: User's email
+  - `pass`: User's password (min 8 characters)
+- **Success Response**: 
+  ```json
+  {
+    "status": "success",
+    "message": "User registered successfully."
+  }
+  ```
 
-1. Open PowerShell as Administrator
-2. Navigate to this directory
-3. Run: `.\test_api_final.ps1`
+### 2. Signin
+- **URL**: `/api/signin.php`
+- **Method**: `POST`
+- **Parameters**:
+  - `email`: User's email
+  - `pass`: User's password
+- **Success Response**: 
+  ```json
+  {
+    "status": "success",
+    "message": "Login successful.",
+    "user": {
+      "id": 1,
+      "name": "John Doe",
+      "email": "john@example.com"
+    }
+  }
+  ```
 
-### Option 3: Manual Testing
+### 3. Test Database Connection
+- **URL**: `/api/test.php`
+- **Method**: `GET`
+- **Success Response**: 
+  ```json
+  {
+    "status": "success",
+    "message": "Database connected successfully",
+    "user_count": 2
+  }
+  ```
 
-1. Start PHP server: `php -S localhost:8000`
-2. Test endpoints manually using curl or Postman
+## 🧪 How to Test with cURL
+
+### 1. Test Database Connection
+```bash
+curl -X GET http://localhost:8000/api/test.php
+```
+
+### 2. Signup
+```bash
+curl -X POST http://localhost:8000/api/signup.php -d "name=John Doe&email=john@example.com&pass=password123"
+```
+
+### 3. Signin
+```bash
+curl -X POST http://localhost:8000/api/signin.php -d "email=john@example.com&pass=password123"
+```
 
 ## 📋 Prerequisites
 
 ### Required Software
 
 - **PHP 8.0+** with PostgreSQL extensions
-- **PowerShell 5.0+** (for automated testing)
 
 ### PHP Extensions Required
 
@@ -41,44 +97,15 @@ This repository contains a PHP API that connects to a Neon PostgreSQL database f
 
 ### How to Enable PostgreSQL Extensions
 
-#### Windows (PHP from tools/php84)
+#### Windows
 
-1. Open `C:\tools\php84\php.ini` in a text editor
+1. Locate your `php.ini` file: `php --ini`
 2. Find these lines and remove the semicolon (;) at the beginning:
    ```ini
    extension=pgsql
    extension=pdo_pgsql
    ```
 3. Save the file and restart any running PHP processes
-
-#### Other PHP Installations
-
-1. Locate your `php.ini` file: `php --ini`
-2. Edit the file and enable the extensions as shown above
-3. Restart PHP
-
-## 🧪 What the Test Script Does
-
-The automated test script performs the following checks:
-
-1. **Prerequisites Check**
-
-   - Verifies PHP installation
-   - Checks PostgreSQL extensions
-   - Tests server startup
-
-2. **API Endpoint Testing**
-
-   - Database connection test
-   - User registration
-   - User login (success case)
-   - User login (wrong password)
-   - Duplicate email prevention
-   - Final user count verification
-
-3. **Optional Features**
-   - Creates additional test users
-   - Keeps server running for manual testing
 
 ## 🌐 API Endpoints
 
