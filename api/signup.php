@@ -19,10 +19,11 @@ $pass = $_POST['pass'] ?? null;
 
 // Validate required fields
 if (!$name || !$email || !$pass) {
+ 
     http_response_code(400);
     echo json_encode([
         "status" => "error", 
-        "message" => "All fields (name, email, pass) are required."
+        "message" => "All fields (name, email, pass) are required. ",
     ]);
     exit;
 }
