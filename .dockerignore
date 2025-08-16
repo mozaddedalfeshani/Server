@@ -1,0 +1,9 @@
+.git
+.gitignore
+README.md
+php.ini
+*.bat
+*.ps1
+Dockerfile
+docker-compose.yml
+.dockerignore
