@@ -1,30 +1,35 @@
-FROM php:8.4.12RC1-zts-alpine3.21
+FROM php:8.2-apache
 
-# Install system dependencies
-RUN apk add --no-cache \
-    postgresql-dev \
-    apache2 \
-    apache2-utils \
-    && rm -rf /var/cache/apk/*
+# Install system dependencies and PostgreSQL client headers
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
 
 # Install PHP extensions
 RUN docker-php-ext-install pdo pdo_pgsql
 
-# Enable Apache mod_rewrite
-RUN echo "LoadModule rewrite_module modules/mod_rewrite.so" >> /etc/apache2/httpd.conf
+# Enable useful Apache modules
+RUN a2enmod rewrite headers
+
+# Ensure Apache serves main.php by default
+RUN printf "<IfModule mod_dir.c>\n    DirectoryIndex main.php index.php index.html\n</IfModule>\n" > /etc/apache2/conf-available/dirindex.conf \
+    && a2enconf dirindex
 
 # Set working directory
 WORKDIR /var/www/html
 
-# Copy PHP files
-COPY api/ /var/www/html/api/
+# Copy application files
+COPY . /var/www/html/
 
-# Set permissions
-RUN chown -R apache:apache /var/www/html \
-    && chmod -R 755 /var/www/html
+# Copy php.ini if present
+COPY php.ini /usr/local/etc/php/conf.d/php.ini
 
-# Expose port 80
+# Permissions
+RUN chown -R www-data:www-data /var/www/html \
+    && find /var/www/html -type d -exec chmod 755 {} \; \
+    && find /var/www/html -type f -exec chmod 644 {} \;
+
+# Expose HTTP port
 EXPOSE 80
 
-# Start Apache
-CMD ["httpd", "-D", "FOREGROUND"]
+# Default Apache CMD provided by base image
