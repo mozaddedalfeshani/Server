@@ -25,7 +25,7 @@ if (!loadEnv($envPath)) {
 }
 
 // Get database connection string from environment
-$connectionString = $_ENV['DATABASE_URL'] ?? null;
+$connectionString = getenv('DATABASE_URL');
 
 if (!$connectionString) {
     http_response_code(500);
@@ -49,9 +49,17 @@ function getDbConnection() {
         $dbname = ltrim($url['path'], '/');
         $user = $url['user'];
         $password = $url['pass'];
+
+        // Derive Neon endpoint ID from host for clients without SNI (libpq issue)
+        // Neon requires passing endpoint ID via options when SNI isn't supported
+        $hostFirstLabel = explode('.', $host)[0] ?? '';
+        // Remove optional '-pooler' suffix if present
+        $endpointId = str_ends_with($hostFirstLabel, '-pooler')
+            ? substr($hostFirstLabel, 0, -strlen('-pooler'))
+            : $hostFirstLabel;
         
-        // Build PDO connection string
-        $dsn = "pgsql:host=$host;port=$port;dbname=$dbname;sslmode=require";
+        // Build PDO connection string with Neon endpoint option for non-SNI clients
+        $dsn = "pgsql:host=$host;port=$port;dbname=$dbname;sslmode=require;options=endpoint=$endpointId";
         
         // Create PDO connection
         $pdo = new PDO($dsn, $user, $password, [
